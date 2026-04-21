@@ -1,0 +1,78 @@
+.game-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  font-family: 'Courier New', monospace;
+  padding: 20px;
+}
+
+.game-page__header {
+  display: flex;
+  gap: 30px;
+  margin-bottom: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 15px 30px;
+  border: 2px solid #00ff88;
+  border-radius: 5px;
+}
+
+.game-page__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 80px;
+}
+
+.game-page__stat-label {
+  font-size: 12px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.game-page__stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #00ff88;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.game-page__stat-value--difficulty {
+  color: #ff6b6b;
+  text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+}
+
+.game-page__stat-value--high {
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.game-page__canvas-container {
+  position: relative;
+  border: 4px solid #00ff88;
+  border-radius: 5px;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+  background: #1a1a2e;
+}
+
+.game-page__canvas {
+  display: block;
+  border-radius: 2px;
+}
+
+.game-page__footer {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid #00ff88;
+  border-radius: 5px;
+}
+
+.game-page__hint {
+  font-size: 14px;
+  color: #666;
+}
