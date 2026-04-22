@@ -14,7 +14,7 @@ const GameOverModal: React.FC<GameOverModalProps> = ({
   onRestart,
   onBackToStart,
 }) => {
-  const { score, survivalTime, highScore } = gameState;
+  const { score, survivalTime, highScore, waveState, appliedUpgrades } = gameState;
   const difficultyConfig = getDifficultyByTime(survivalTime);
   const isNewHighScore = score === highScore && score > 0;
 
@@ -45,11 +45,37 @@ const GameOverModal: React.FC<GameOverModalProps> = ({
           </div>
           
           <div className="game-over-modal__stat">
+            <span className="game-over-modal__stat-label">到达波次</span>
+            <span className={`game-over-modal__stat-value ${waveState.isEliteWave ? 'game-over-modal__stat-value--elite' : ''}`}>
+              第 {waveState.currentWave} 波
+              {waveState.isEliteWave && ' (精英)'}
+            </span>
+          </div>
+          
+          <div className="game-over-modal__stat">
             <span className="game-over-modal__stat-label">最高难度</span>
             <span className="game-over-modal__stat-value game-over-modal__stat-value--difficulty">
               Lv.{difficultyConfig.level} - {difficultyConfig.description}
             </span>
           </div>
+          
+          {appliedUpgrades.length > 0 && (
+            <div className="game-over-modal__stat game-over-modal__stat--upgrades">
+              <span className="game-over-modal__stat-label">获得强化</span>
+              <div className="game-over-modal__upgrades-list">
+                {appliedUpgrades.map((applied, index) => (
+                  <span 
+                    key={index} 
+                    className="game-over-modal__upgrade-badge"
+                    title={applied.upgrade.description}
+                  >
+                    {applied.upgrade.icon} {applied.upgrade.name}
+                    {applied.level > 1 && ` x${applied.level}`}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           
           <div className="game-over-modal__stat game-over-modal__stat--highlight">
             <span className="game-over-modal__stat-label">历史最高分</span>
