@@ -1,0 +1,161 @@
+.wave-indicator {
+  position: relative;
+  min-width: 200px;
+}
+
+.wave-indicator__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.wave-indicator__header--elite {
+  animation: elitePulse 1.5s ease-in-out infinite;
+}
+
+.wave-indicator__wave-number {
+  font-size: 18px;
+  font-weight: bold;
+  color: #00ff88;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.wave-indicator__elite-badge {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffd700;
+  background: rgba(255, 215, 0, 0.2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid #ffd700;
+  animation: badgeGlow 1s ease-in-out infinite;
+}
+
+.wave-indicator__progress-container {
+  position: relative;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #333;
+}
+
+.wave-indicator__progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #00ff88, #4ecdc4);
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+.wave-indicator__progress-bar--elite {
+  background: linear-gradient(90deg, #ffd700, #ff6b6b);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+.wave-indicator__progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+  z-index: 1;
+}
+
+.wave-indicator__wave-start-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  animation: popupIn 0.5s ease-out;
+  pointer-events: none;
+}
+
+.wave-indicator__popup-content {
+  padding: 30px 60px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 3px solid #00ff88;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0, 255, 136, 0.5);
+}
+
+.wave-indicator__popup-content--elite {
+  border-color: #ffd700;
+  background: rgba(0, 0, 0, 0.95);
+  box-shadow: 0 0 50px rgba(255, 215, 0, 0.6);
+  animation: elitePopup 0.3s ease-out;
+}
+
+.wave-indicator__popup-number {
+  display: block;
+  font-size: 36px;
+  font-weight: bold;
+  color: #00ff88;
+  text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+  margin-bottom: 10px;
+}
+
+.wave-indicator__popup-content--elite .wave-indicator__popup-number {
+  color: #ffd700;
+  text-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+}
+
+.wave-indicator__popup-elite {
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
+  color: #ff6b6b;
+  text-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+}
+
+@keyframes elitePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes badgeGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+  }
+}
+
+@keyframes popupIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes elitePopup {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
