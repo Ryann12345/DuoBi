@@ -1,6 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { GameState, GameStatus } from './types/game';
-import { getInitialPlayer, getHighScore } from './utils/gameUtils';
+import { getInitialPlayer, getHighScore, getInitialGameState } from './utils/gameUtils';
 import { COUNTDOWN_SECONDS } from './constants/game';
 import StartPage from './components/StartPage';
 import GamePage from './components/GamePage';
@@ -14,18 +14,9 @@ const App: React.FC = () => {
   const [finalGameState, setFinalGameState] = useState<GameState | null>(null);
   const [gameKey, setGameKey] = useState(0);
 
-  const getInitialGameState = useCallback((): GameState => {
-    return {
-      status: 'start',
-      countdown: COUNTDOWN_SECONDS,
-      score: 0,
-      survivalTime: 0,
-      difficulty: 1,
-      highScore: highScore,
-      player: getInitialPlayer(),
-      obstacles: [],
-    };
-  }, [highScore]);
+  const initialGameState = useMemo(() => {
+    return getInitialGameState(highScore);
+  }, [gameKey, highScore]);
 
   const handleStart = useCallback(() => {
     setHighScore(getHighScore());
@@ -61,10 +52,10 @@ const App: React.FC = () => {
         <StartPage highScore={highScore} onStart={handleStart} />
       )}
 
-      {(gameStatus === 'countdown' || gameStatus === 'playing' || gameStatus === 'paused') && (
+      {(gameStatus === 'countdown' || gameStatus === 'playing' || gameStatus === 'paused' || gameStatus === 'upgrade') && (
         <GamePage
           key={gameKey}
-          initialState={getInitialGameState()}
+          initialState={initialGameState}
           onGameOver={handleGameOver}
           onPause={handlePause}
           isPaused={isPaused}

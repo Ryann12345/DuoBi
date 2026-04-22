@@ -15,44 +15,47 @@
 .game-over-modal__container {
   background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
   border: 4px solid #ff6b6b;
-  border-radius: 10px;
-  padding: 40px;
+  border-radius: 12px;
+  padding: 35px;
   text-align: center;
-  max-width: 450px;
-  width: 90%;
-  box-shadow: 0 0 40px rgba(255, 107, 107, 0.5);
+  max-width: 480px;
+  width: 95%;
+  box-shadow: 0 0 50px rgba(255, 107, 107, 0.4);
+  animation: modalIn 0.4s ease-out;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 
 .game-over-modal__title {
-  font-size: 36px;
+  font-size: 32px;
   font-weight: bold;
   color: #ff6b6b;
-  text-shadow: 0 0 15px #ff6b6b;
-  margin: 0 0 20px 0;
+  text-shadow: 0 0 20px rgba(255, 107, 107, 0.6);
+  margin: 0 0 15px 0;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 4px;
 }
 
 .game-over-modal__new-record {
-  margin-bottom: 25px;
-  padding: 10px 20px;
-  background: rgba(255, 215, 0, 0.2);
+  margin-bottom: 20px;
+  padding: 12px 25px;
+  background: rgba(255, 215, 0, 0.15);
   border: 2px solid #ffd700;
-  border-radius: 5px;
-  animation: glow 1.5s ease-in-out infinite alternate;
+  border-radius: 8px;
+  animation: recordGlow 1.5s ease-in-out infinite alternate;
 }
 
 .game-over-modal__new-record-text {
   font-size: 20px;
   font-weight: bold;
   color: #ffd700;
-  text-shadow: 0 0 10px #ffd700;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
 }
 
 .game-over-modal__stats {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
   margin-bottom: 30px;
 }
 
@@ -60,64 +63,95 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
-  background: rgba(0, 0, 0, 0.3);
+  padding: 12px 18px;
+  background: rgba(0, 0, 0, 0.4);
   border: 1px solid #00ff88;
-  border-radius: 5px;
+  border-radius: 6px;
 }
 
 .game-over-modal__stat--highlight {
   background: rgba(255, 215, 0, 0.1);
   border-color: #ffd700;
+  margin-top: 8px;
+}
+
+.game-over-modal__stat--upgrades {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .game-over-modal__stat-label {
-  font-size: 14px;
+  font-size: 12px;
   color: #888;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
 }
 
 .game-over-modal__stat-value {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
 }
 
 .game-over-modal__stat-value--score {
   color: #00ff88;
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);
 }
 
 .game-over-modal__stat-value--time {
   color: #4ecdc4;
-  text-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+  text-shadow: 0 0 10px rgba(78, 205, 196, 0.4);
 }
 
 .game-over-modal__stat-value--difficulty {
   color: #ff6b6b;
-  text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+  text-shadow: 0 0 10px rgba(255, 107, 107, 0.4);
   font-size: 16px;
+}
+
+.game-over-modal__stat-value--elite {
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
 }
 
 .game-over-modal__stat-value--high-score {
   color: #ffd700;
-  text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-  font-size: 24px;
+  text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+  font-size: 26px;
+}
+
+.game-over-modal__upgrades-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.game-over-modal__upgrade-badge {
+  font-size: 12px;
+  font-weight: bold;
+  color: #4ecdc4;
+  background: rgba(78, 205, 196, 0.15);
+  border: 1px solid #4ecdc4;
+  border-radius: 4px;
+  padding: 4px 10px;
+  white-space: nowrap;
 }
 
 .game-over-modal__buttons {
   display: flex;
   gap: 15px;
   justify-content: center;
+  flex-wrap: wrap;
 }
 
 .game-over-modal__btn {
-  padding: 12px 30px;
-  font-size: 16px;
+  padding: 14px 35px;
+  font-size: 15px;
   font-weight: bold;
   font-family: 'Courier New', monospace;
   border: 2px solid;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
   transition: all 0.3s ease;
   text-transform: uppercase;
@@ -133,26 +167,65 @@
 .game-over-modal__btn--primary:hover {
   background: transparent;
   color: #00ff88;
-  box-shadow: 0 0 15px #00ff88;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
 }
 
 .game-over-modal__btn--secondary {
   background: transparent;
-  border-color: #888;
+  border-color: #666;
   color: #888;
 }
 
 .game-over-modal__btn--secondary:hover {
   border-color: #fff;
   color: #fff;
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
 }
 
-@keyframes glow {
-  from {
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+@keyframes modalIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
   }
-  to {
-    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes recordGlow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+  }
+  100% {
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+  }
+}
+
+@media (max-width: 480px) {
+  .game-over-modal__container {
+    padding: 25px 20px;
+    margin: 10px;
+  }
+  
+  .game-over-modal__title {
+    font-size: 24px;
+  }
+  
+  .game-over-modal__stat-value {
+    font-size: 16px;
+  }
+  
+  .game-over-modal__stat-value--high-score {
+    font-size: 22px;
+  }
+  
+  .game-over-modal__buttons {
+    flex-direction: column;
+  }
+  
+  .game-over-modal__btn {
+    width: 100%;
+    padding: 12px;
   }
 }
