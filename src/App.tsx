@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { GameState, GameStatus } from './types/game';
 import { getInitialPlayer, getHighScore, getInitialGameState } from './utils/gameUtils';
 import { COUNTDOWN_SECONDS } from './constants/game';
@@ -14,9 +14,9 @@ const App: React.FC = () => {
   const [finalGameState, setFinalGameState] = useState<GameState | null>(null);
   const [gameKey, setGameKey] = useState(0);
 
-  const getInitialGameStateForNewGame = useCallback((): GameState => {
+  const initialGameState = useMemo(() => {
     return getInitialGameState(highScore);
-  }, [highScore]);
+  }, [gameKey, highScore]);
 
   const handleStart = useCallback(() => {
     setHighScore(getHighScore());
@@ -55,7 +55,7 @@ const App: React.FC = () => {
       {(gameStatus === 'countdown' || gameStatus === 'playing' || gameStatus === 'paused' || gameStatus === 'upgrade') && (
         <GamePage
           key={gameKey}
-          initialState={getInitialGameStateForNewGame()}
+          initialState={initialGameState}
           onGameOver={handleGameOver}
           onPause={handlePause}
           isPaused={isPaused}

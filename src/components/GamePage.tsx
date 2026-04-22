@@ -6,6 +6,8 @@ import {
   Upgrade,
   PlayerStats,
   WaveState,
+  SkillState,
+  SkillEffect,
 } from '../types/game';
 import {
   GAME_WIDTH,
@@ -51,7 +53,6 @@ const GamePage: React.FC<GamePageProps> = ({
   isPaused,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const gameStateRef = useRef<GameState>({ ...initialState });
   const keysPressed = useRef<Set<string>>(new Set());
   const animationFrameRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
@@ -60,8 +61,17 @@ const GamePage: React.FC<GamePageProps> = ({
   const gameTimeRef = useRef<number>(0);
   const waveTimerRef = useRef<number>(0);
   
+  const gameStateRef = useRef<GameState>({ ...initialState });
+  const propsRef = useRef({ isPaused, onPause, onGameOver });
+  const initializedRef = useRef(false);
+  
   const [showUpgradePanel, setShowUpgradePanel] = useState(false);
   const [pendingUpgrades, setPendingUpgrades] = useState<Upgrade[]>([]);
+  const [, forceUpdate] = useState({});
+
+  useEffect(() => {
+    propsRef.current = { isPaused, onPause, onGameOver };
+  }, [isPaused, onPause, onGameOver]);
 
   const spawnObstacle = useCallback(() => {
     const state = gameStateRef.current;
@@ -110,7 +120,7 @@ const GamePage: React.FC<GamePageProps> = ({
 
   const updateObstacles = useCallback((deltaTime: number) => {
     const state = gameStateRef.current;
-    const { player, skillEffects } = state;
+    const { player, skillEffects, playerStats } = state;
     
     gameStateRef.current.obstacles = state.obstacles
       .map((obstacle) =>
@@ -167,9 +177,30 @@ const GamePage: React.FC<GamePageProps> = ({
     }
   }, []);
 
+  const advanceToNextWave = useCallback(() => {
+    const state = gameStateRef.current;
+    const waveConfigs = getWaveConfigs();
+    const nextWaveNumber = state.waveState.currentWave + 1;
+    const nextWaveConfig = waveConfigs.find((w) => w.waveNumber === nextWaveNumber);
+    
+    if (nextWaveConfig) {
+      state.waveState.currentWave = nextWaveNumber;
+      state.waveState.waveProgress = 0;
+      state.waveState.waveDuration = nextWaveConfig.duration;
+      state.waveState.isEliteWave = nextWaveConfig.isElite;
+      state.waveState.waveTransition = true;
+      
+      setTimeout(() => {
+        if (gameStateRef.current.waveState) {
+          gameStateRef.current.waveState.waveTransition = false;
+        }
+      }, 100);
+    }
+  }, []);
+
   const updateWaveState = useCallback((deltaTime: number) => {
     const state = gameStateRef.current;
-    const { waveState, playerStats } = state;
+    const { waveState } = state;
     
     waveTimerRef.current += deltaTime;
     
@@ -192,26 +223,7 @@ const GamePage: React.FC<GamePageProps> = ({
         advanceToNextWave();
       }
     }
-  }, []);
-
-  const advanceToNextWave = useCallback(() => {
-    const state = gameStateRef.current;
-    const waveConfigs = getWaveConfigs();
-    const nextWaveNumber = state.waveState.currentWave + 1;
-    const nextWaveConfig = waveConfigs.find((w) => w.waveNumber === nextWaveNumber);
-    
-    if (nextWaveConfig) {
-      state.waveState.currentWave = nextWaveNumber;
-      state.waveState.waveProgress = 0;
-      state.waveState.waveDuration = nextWaveConfig.duration;
-      state.waveState.isEliteWave = nextWaveConfig.isElite;
-      state.waveState.waveTransition = true;
-      
-      setTimeout(() => {
-        gameStateRef.current.waveState.waveTransition = false;
-      }, 100);
-    }
-  }, []);
+  }, [advanceToNextWave]);
 
   const useSkill = useCallback((skillType: SkillType) => {
     const state = gameStateRef.current;
@@ -299,12 +311,12 @@ const GamePage: React.FC<GamePageProps> = ({
           setHighScore(state.score);
           state.highScore = state.score;
         }
-        onGameOver({ ...state });
+        propsRef.current.onGameOver({ ...state });
         return true;
       }
     }
     return false;
-  }, [onGameOver]);
+  }, []);
 
   const drawGame = useCallback(() => {
     const canvas = canvasRef.current;
@@ -315,6 +327,7 @@ const GamePage: React.FC<GamePageProps> = ({
     
     const state = gameStateRef.current;
     const { player, obstacles, countdown, status, skillEffects } = state;
+    const { isPaused } = propsRef.current;
     
     ctx.fillStyle = '#1a1a2e';
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
@@ -479,10 +492,14 @@ const GamePage: React.FC<GamePageProps> = ({
       ctx.fillStyle = '#888';
       ctx.fillText('按 ESC 继续', GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40);
     }
-  }, [isPaused]);
+  }, []);
 
   const gameLoop = useCallback((timestamp: number) => {
-    if (gameStateRef.current.status === 'gameover') return;
+    if (gameStateRef.current.status === 'gameover') {
+      return;
+    }
+    
+    const { isPaused } = propsRef.current;
     
     const deltaTime = timestamp - lastTimeRef.current;
     lastTimeRef.current = timestamp;
@@ -531,21 +548,12 @@ const GamePage: React.FC<GamePageProps> = ({
       }
     }
     
-    if (status === 'playing' || status === 'countdown' || status === 'paused') {
+    if (status === 'playing' || status === 'countdown' || status === 'paused' || status === 'upgrade') {
       drawGame();
     }
     
     animationFrameRef.current = requestAnimationFrame(gameLoop);
-  }, [
-    isPaused,
-    spawnObstacle,
-    updatePlayer,
-    updateObstacles,
-    updateSkills,
-    updateWaveState,
-    checkGameOver,
-    drawGame,
-  ]);
+  }, [spawnObstacle, updatePlayer, updateObstacles, updateSkills, updateWaveState, checkGameOver, drawGame]);
 
   const handleUpgradeSelect = useCallback((upgrade: Upgrade) => {
     const state = gameStateRef.current;
@@ -563,7 +571,6 @@ const GamePage: React.FC<GamePageProps> = ({
       });
     }
     
-    const appliedIds = state.appliedUpgrades.map((u) => u.upgrade.id);
     let newStats = { ...state.playerStats };
     
     state.appliedUpgrades.forEach((applied) => {
@@ -619,15 +626,18 @@ const GamePage: React.FC<GamePageProps> = ({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const state = gameStateRef.current;
+      const { isPaused } = propsRef.current;
+      
       if (e.key === 'Escape') {
-        if (gameStateRef.current.status === 'playing') {
-          onPause();
+        if (state.status === 'playing') {
+          propsRef.current.onPause();
         }
         return;
       }
       
       const skillType = SKILL_KEYS[e.key];
-      if (skillType && gameStateRef.current.status === 'playing' && !isPaused) {
+      if (skillType && state.status === 'playing' && !isPaused) {
         useSkill(skillType);
         return;
       }
@@ -654,9 +664,14 @@ const GamePage: React.FC<GamePageProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [onPause, isPaused, useSkill]);
+  }, [useSkill]);
 
   useEffect(() => {
+    if (initializedRef.current) {
+      return;
+    }
+    initializedRef.current = true;
+    
     gameStateRef.current = {
       ...initialState,
       status: 'countdown',
@@ -678,6 +693,14 @@ const GamePage: React.FC<GamePageProps> = ({
       cancelAnimationFrame(animationFrameRef.current);
     };
   }, [initialState, gameLoop]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      forceUpdate({});
+    }, 100);
+    
+    return () => clearInterval(interval);
+  }, []);
 
   const { score, survivalTime, difficulty, highScore, skills, waveState } = gameStateRef.current;
   const appliedUpgradeIds = gameStateRef.current.appliedUpgrades.map((u) => u.upgrade.id);
