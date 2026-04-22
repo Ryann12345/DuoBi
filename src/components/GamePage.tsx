@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react';
 import {
   GameState,
-  Obstacle,
   SkillType,
   Upgrade,
 } from '../types/game';
@@ -84,7 +83,7 @@ const GamePage: React.FC<GamePageProps> = ({
     gameStateRef.current.obstacles.push(newObstacle);
   }, []);
 
-  const updatePlayer = useCallback((deltaTime: number) => {
+  const updatePlayer = useCallback((_deltaTime: number) => {
     const state = gameStateRef.current;
     const { player, playerStats, skillEffects } = state;
     
@@ -113,7 +112,7 @@ const GamePage: React.FC<GamePageProps> = ({
     gameStateRef.current.player.position = clampPosition(newPosition, player.size);
   }, []);
 
-  const updateObstacles = useCallback((deltaTime: number) => {
+  const updateObstacles = useCallback((_deltaTime: number) => {
     const state = gameStateRef.current;
     const { player, skillEffects, playerStats } = state;
     
@@ -122,7 +121,7 @@ const GamePage: React.FC<GamePageProps> = ({
         moveObstacle(
           obstacle,
           player.position,
-          deltaTime,
+          _deltaTime,
           skillEffects.slow.isSlowMotion,
           playerStats.slowMotionStrength
         )
@@ -433,22 +432,22 @@ const GamePage: React.FC<GamePageProps> = ({
   }, []);
 
   useEffect(() => {
-    if (initializedRef.current) {
-      return;
+    // 只在第一次执行时初始化状态
+    if (!initializedRef.current) {
+      gameStateRef.current = {
+        ...initialState,
+        status: 'countdown',
+      };
+      
+      countdownTimerRef.current = 0;
+      waveTimerRef.current = 0;
+      obstacleSpawnTimerRef.current = 0;
+      gameTimeRef.current = 0;
+      lastTimeRef.current = performance.now();
+      keysPressed.current.clear();
+      
+      initializedRef.current = true;
     }
-    initializedRef.current = true;
-    
-    gameStateRef.current = {
-      ...initialState,
-      status: 'countdown',
-    };
-    
-    countdownTimerRef.current = 0;
-    waveTimerRef.current = 0;
-    obstacleSpawnTimerRef.current = 0;
-    gameTimeRef.current = 0;
-    lastTimeRef.current = performance.now();
-    keysPressed.current.clear();
     
     const drawGame = () => {
       const canvas = canvasRef.current;
