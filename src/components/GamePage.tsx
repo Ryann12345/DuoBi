@@ -4,17 +4,12 @@ import {
   Obstacle,
   SkillType,
   Upgrade,
-  PlayerStats,
-  WaveState,
-  SkillState,
-  SkillEffect,
 } from '../types/game';
 import {
   GAME_WIDTH,
   GAME_HEIGHT,
   KEY_MAPPINGS,
   SKILL_KEYS,
-  COUNTDOWN_SECONDS,
   PLAYER_SPEED,
   UPGRADE_TRIGGER_WAVES,
   SKILL_CONFIGS,
@@ -684,15 +679,12 @@ const GamePage: React.FC<GamePageProps> = ({
     lastTimeRef.current = performance.now();
     keysPressed.current.clear();
     
-    setShowUpgradePanel(false);
-    setPendingUpgrades([]);
-    
     animationFrameRef.current = requestAnimationFrame(gameLoop);
     
     return () => {
       cancelAnimationFrame(animationFrameRef.current);
     };
-  }, [initialState, gameLoop]);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
